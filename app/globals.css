@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #060a13; --raise: #0d1424; --line: #22304d; --ink: #ecf1ff; --soft: #a3b1ce;
+  --blue: #7aa7ff; --btn: #2c66f0; --btn-hover: #4379f7; --safe: #63e2cf; --threat: #ff6f5e; --ai: #b3a1ff;
+}
+@theme inline {
+  --color-bg: var(--bg); --color-raise: var(--raise); --color-line: var(--line); --color-ink: var(--ink); --color-soft: var(--soft);
+  --color-blue: var(--blue); --color-btn: var(--btn); --color-safe: var(--safe); --color-threat: var(--threat); --color-ai: var(--ai);
+  --font-sans: var(--font-main), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+@layer base {
+  html { scroll-padding-top: 6rem; }
+  body { background: var(--bg); color: var(--ink); font-size: 1.0625rem; line-height: 1.6; overflow-x: clip; }
+  h1, h2, h3 { line-height: 1.08; text-wrap: balance; font-weight: 700; font-stretch: 118%; letter-spacing: -0.015em; }
+  h3 { line-height: 1.2; font-stretch: 110%; }
+  p, li { text-wrap: pretty; }
+  img { max-width: 100%; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--safe); outline-offset: 3px; }
+  ::selection { background: var(--safe); color: var(--bg); }
+}
+@utility wrap { width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 3rem); }
+@utility btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3rem;
+  padding: .55rem 1.35rem; font-weight: 650; transition: background-color .2s, border-color .2s, color .2s, translate .2s;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  &:active { translate: 0 1px; }
+}
+@utility btn-main { background: var(--btn); color: #fff; &:hover { background: var(--safe); color: var(--bg); } }
+@utility btn-line { background: #1a2742; color: var(--ink); &:hover { background: #263961; } }
+@utility link { color: var(--blue); font-weight: 600; text-underline-offset: .25em; &:hover { color: var(--safe); text-decoration: underline; } }
+@utility field {
+  width: 100%; background: var(--bg); border: 1px solid #6477a0; padding: .75rem .95rem; font-size: 1rem;
+  &:focus { border-color: var(--safe); } &[aria-invalid="true"] { border-color: var(--threat); }
+}
+
+/* Champ chiffré */
+.cipher { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Capture révélée par un balayage */
+.scan { position: relative; overflow: clip; background: var(--raise); border: 1px solid var(--line); }
+.scan img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top; }
+.scan::after { content: ""; position: absolute; inset-inline: 0; top: 0; height: 2px; background: var(--safe); box-shadow: 0 0 18px 3px color-mix(in srgb, var(--safe) 55%, transparent); opacity: 0; }
+@supports (animation-timeline: view()) {
+  .scan.live img { animation: develop linear both; animation-timeline: --shot; animation-range: entry 10% entry 100%; }
+  .scan.live::after { animation: sweep linear both; animation-timeline: --shot; animation-range: entry 10% entry 100%; }
+  .scan { view-timeline: --shot; }
+  .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 5% entry 55%; }
+}
+@keyframes develop { from { clip-path: inset(0 0 100% 0); filter: grayscale(1) contrast(1.4); } 85% { filter: grayscale(1) contrast(1.4); } to { clip-path: inset(0); filter: none; } }
+@keyframes sweep { 0% { top: 0; opacity: 1; } 96% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@keyframes reveal { from { translate: 0 48px; } to { translate: 0 0; } }
+
+/* Panneaux qui s'empilent au défilement */
+@media (min-width: 900px) and (min-height: 700px) {
+  .stack > li { position: sticky; top: calc(5rem + var(--i) * 14px); min-height: min(32rem, 72vh); display: grid; align-items: center; }
+}
+
+/* Journaux qui défilent */
+.logs { animation: logs 14s linear infinite; }
+@keyframes logs { to { translate: 0 -50%; } }
+
+/* Route VANET */
+.car { animation: drive var(--d, 7s) linear infinite; animation-delay: var(--w, 0s); }
+@keyframes drive { from { transform: translateX(-80px); } to { transform: translateX(580px); } }
+.ping { transform-box: fill-box; transform-origin: center; animation: ping 1.8s ease-out infinite; }
+@keyframes ping { from { transform: scale(.4); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+
+/* Simulation */
+.net-edge { transition: opacity .5s, stroke .3s; }
+.net-flow { stroke-dasharray: 2 22; animation: flow 1.5s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+.net-node { transition: fill .3s, stroke .3s; }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+@media print { header, footer, canvas, .no-print { display: none !important; } }
