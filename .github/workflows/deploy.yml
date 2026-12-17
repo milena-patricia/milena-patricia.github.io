@@ -39,3 +39,14 @@ jobs:
     steps:
       - id: d
         uses: actions/deploy-pages@v5
+      - name: Vérifier le site en ligne
+        env:
+          SITE: ${{ steps.d.outputs.page_url }}
+        run: |
+          for p in "" projets/ parcours/ competences/ a-propos/ contact/ projets/achatsbikam/ og.png; do
+            code=$(curl -s -o page --retry 5 --retry-all-errors --retry-delay 5 -m 20 -w '%{http_code}' "$SITE$p")
+            echo "$code /$p"
+            [ "$code" = 200 ] || exit 1
+          done
+          curl -s "${SITE}parcours/?v=$GITHUB_SHA" | grep -o "Commercial Bank-Cameroun" | head -1
+          curl -s "${SITE}competences/?v=$GITHUB_SHA" | grep -oE "Burp Suite|ISO 27001|ISO 27005|EBIOS RM" | sort -u
